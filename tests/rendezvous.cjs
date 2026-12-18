@@ -28,5 +28,34 @@ const post = (path, key, ip="2001:db8::42",id="") => mf.dispatchFetch(origin+pat
     assert.equal(replies.find(r=>r.status===200).headers.get("X-Pico-Peer"),"2001:db8::42");
     assert.equal(await (await post("/status",pin,undefined,id)).text(),"taken");
     console.log("PASS Worker UI, isolated keys, IPv6 validation, invitation and atomic pickup");
+    const connect = key => mf.dispatchFetch(origin+"/ws", {
+      headers:{Upgrade:"websocket",Authorization:"Bearer "+key}
+    });
+    const next = ws => new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error("WebSocket timeout")),2000);
+      ws.addEventListener("message", e=>{clearTimeout(timer);resolve(e.data)}, {once:true});
+    });
+    assert.equal((await connect(pin)).status,403);
+    const ws=(await connect(pico)).webSocket;
+    ws.accept();
+    const pong=next(ws);
+    ws.send("PING");
+    assert.equal(await pong,"PONG");
+    const pushed=next(ws);
+    const pending=await (await post("/invite",pin)).text();
+    assert.equal(await pushed,"INVITE "+pending+" 2001:db8::42");
+    ws.send("ACK "+id);
+    assert.equal((await post("/poll",pico)).status,204);
+    const status=async()=> (await post("/status",pin,undefined,pending)).text();
+    assert.equal(await status(),"waiting");
+    const replacement=(await connect(pico)).webSocket;
+    const replay=next(replacement);
+    replacement.accept();
+    assert.equal(await replay,"INVITE "+pending+" 2001:db8::42");
+    replacement.send("ACK "+pending);
+    for(let i=0;i<20 && await status()==="waiting";i++) await new Promise(r=>setTimeout(r,20));
+    assert.equal(await status(),"taken");
+    replacement.close(1000);
+    console.log("PASS authenticated push, heartbeat, stale ACK, reconnect and delivery confirmation");
   } finally { await mf.dispose(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

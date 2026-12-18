@@ -33,12 +33,13 @@ go.onclick=async()=>{
   go.disabled=true;link.hidden=true;
   try {
     msg.textContent="Pico Wの応答を待っています…";
+    const start=performance.now();
     const id=await post("/invite");
-    for(let i=0;i<21;i++) {
-      await new Promise(resolve=>setTimeout(resolve,2000));
+    for(let i=0;performance.now()-start<45000;i++) {
+      await new Promise(resolve=>setTimeout(resolve,i<8?350:2000));
       const status=await post("/status",{"X-Invite":id});
       if(status==="taken") {
-        msg.textContent="Pico Wが接続先を受け取りました。WireGuardで起動ページを開いてください。";
+        msg.textContent="Pico Wがリクエストを受け取りました。起動ページに進んでください。";
         link.hidden=false;return;
       }
       if(status!=="waiting") break;

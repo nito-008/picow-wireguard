@@ -12,7 +12,7 @@ from pair import endpoint
 from setup_ddns import write_header
 
 
-def setup(directory, hostname):
+def setup(directory, hostname, custom_domain=False):
     if directory.is_symlink() or directory.stat().st_mode & 0o077:
         raise ValueError("Expected a private pairing directory")
     cfg = (directory / "phone.conf").read_text()
@@ -28,8 +28,10 @@ def setup(directory, hostname):
         print("Worker secrets ready. Deploy the Worker and re-run with its hostname.")
         return
     host = endpoint(hostname)
-    if not re.fullmatch(r"[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev", host):
-        raise ValueError("Use the deployed workers.dev hostname without scheme or path")
+    if host.startswith("["):
+        raise ValueError("Use the HTTPS hostname of the deployed Worker")
+    if not custom_domain and not re.fullmatch(r"[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev", host):
+        raise ValueError("Use the workers.dev hostname or explicitly select --custom-domain")
     header = directory / "connect.h"
     if header.exists() and f'"{host}"' not in header.read_text():
         raise ValueError("Refusing to send existing credentials to a different Worker")
@@ -48,6 +50,8 @@ if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("hostname", nargs="?")
+    parser.add_argument("--custom-domain", action="store_true",
+                        help="use a verified custom domain attached to this Worker")
     parser.add_argument("--demo", action="store_true")
     args = parser.parse_args()
-    setup(Path("build/demo-config" if args.demo else "local"), args.hostname)
+    setup(Path("build/demo-config" if args.demo else "local"), args.hostname, args.custom_domain)

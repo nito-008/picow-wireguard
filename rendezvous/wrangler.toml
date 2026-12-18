@@ -1,7 +1,8 @@
-name = "picow-connect"
+name = "picow-wireguard-rendezvous"
 main = "index.mjs"
 compatibility_date = "2025-11-01"
-workers_dev = true
+# Only enable this for a deployment that needs the default workers.dev URL.
+workers_dev = false
 preview_urls = false
 
 [observability]

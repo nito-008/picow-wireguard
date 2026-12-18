@@ -34,6 +34,10 @@ time_t worker_time(time_t *out);
 #define MBEDTLS_PKCS1_V15
 #define MBEDTLS_PKCS1_V21
 #define MBEDTLS_X509_RSASSA_PSS_SUPPORT
+#ifdef ENABLE_CONNECT
+#define MBEDTLS_ECP_NIST_OPTIM // Keep TLS handshakes within the watchdog window
+#define MBEDTLS_SHA1_C // RFC 6455 Sec-WebSocket-Accept only
+#endif
 #define MBEDTLS_SHA256_C
 #define MBEDTLS_SHA384_C
 #define MBEDTLS_SHA512_C

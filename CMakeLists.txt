@@ -53,6 +53,7 @@ else()
         target_compile_definitions(picow-wireguard PRIVATE ENABLE_WORKER=1)
         if(ENABLE_CONNECT)
             target_compile_definitions(picow-wireguard PRIVATE ENABLE_CONNECT=1)
+            target_sources(picow-wireguard PRIVATE src/websocket.c)
         endif()
         # Pico SDK 2.3.1 altcp glue accesses mbedTLS 3.x session fields.
         set_source_files_properties(${PICO_SDK_PATH}/src/rp2_common/pico_lwip/altcp_tls_mbedtls.c

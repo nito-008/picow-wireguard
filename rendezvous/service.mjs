@@ -33,6 +33,11 @@ export async function handle(req, env, page) {
       "Content-Security-Policy": `default-src 'none'; frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'`
     });
   }
+  if (req.method === "GET" && url.pathname === "/ws") {
+    if (!authorized(req, env.PICO_KEY)) return reply(403);
+    if (req.headers.get("Upgrade")?.toLowerCase() !== "websocket") return reply(426);
+    return env.INBOX.getByName("paired-phone").fetch(url.href, {headers:{Upgrade:"websocket"}});
+  }
   if (req.method !== "POST" || !["/invite", "/status", "/poll"].includes(url.pathname)) return reply(404);
   if (!authorized(req, url.pathname === "/poll" ? env.PICO_KEY : env.PHONE_KEY)) return reply(403);
   const inbox = env.INBOX.getByName("paired-phone");
