@@ -1,0 +1,57 @@
+#pragma once
+#define NO_SYS 1
+#define SYS_LIGHTWEIGHT_PROT 0
+#define LWIP_SOCKET 0
+#define LWIP_NETCONN 0
+#define LWIP_IPV4 1
+#define LWIP_IPV6 1
+#define LWIP_IPV6_AUTOCONFIG 1
+#define LWIP_IPV6_MLD 1
+#define LWIP_ICMP6 1
+#define LWIP_IGMP 1
+#define LWIP_IPV6_REASS 0
+#define IP_REASSEMBLY 0
+#define IP_FORWARD 0
+#define LWIP_IPV6_FORWARD 0
+#define LWIP_DHCP 1
+#define LWIP_DNS 1
+#define LWIP_NETIF_HOSTNAME 1
+#define LWIP_NETIF_STATUS_CALLBACK 1
+#define LWIP_NETIF_LINK_CALLBACK 1
+#define LWIP_NETIF_EXT_STATUS_CALLBACK 1
+#define LWIP_TCP_KEEPALIVE 1
+#define LWIP_RAW 1
+#define LWIP_ARP 1
+#define LWIP_ETHERNET 1
+#define IP_SOF_BROADCAST 1
+#ifdef HOST_TEST
+#define MEM_ALIGNMENT 8
+#else
+#define MEM_ALIGNMENT 4
+#endif
+#define MEM_SIZE (40 * 1024)
+#define PBUF_POOL_BUFSIZE 1600
+#define MEMP_NUM_SYS_TIMEOUT (LWIP_NUM_SYS_TIMEOUT_INTERNAL + 6)
+#define MEMP_NUM_TCP_PCB 5
+#define MEMP_NUM_UDP_PCB 8
+#define TCP_MSS 1152
+#ifdef ENABLE_WORKER
+#define LWIP_ALTCP 1
+#define LWIP_ALTCP_TLS 1
+#define LWIP_ALTCP_TLS_MBEDTLS 1
+#define ALTCP_MBEDTLS_AUTHMODE MBEDTLS_SSL_VERIFY_REQUIRED
+#define TCP_WND (16 * TCP_MSS)
+#define PBUF_POOL_SIZE 16
+#else
+#define TCP_WND (4 * TCP_MSS)
+#define PBUF_POOL_SIZE 12
+#endif
+#define TCP_SND_BUF (4 * TCP_MSS)
+#define LWIP_STATS 0
+#define LWIP_CHKSUM_ALGORITHM 3
+#ifndef HOST_TEST
+#define SNTP_SERVER_DNS 1
+#define SNTP_CHECK_RESPONSE 2
+#define SNTP_SET_SYSTEM_TIME(sec) set_sntp_time(sec)
+void set_sntp_time(unsigned int seconds);
+#endif

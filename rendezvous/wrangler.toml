@@ -1,0 +1,16 @@
+name = "picow-connect"
+main = "index.mjs"
+compatibility_date = "2025-11-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "INBOX"
+class_name = "Inbox"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Inbox"]

@@ -1,0 +1,30 @@
+diff --git a/src/wireguardif.c b/src/wireguardif.c
+index 03627de..beb98b0 100644
+--- a/src/wireguardif.c
++++ b/src/wireguardif.c
+@@ -65 +65 @@ static struct wireguard_peer *peer_lookup_by_allowed_ip(struct wireguard_device
+-				if ((tmp->allowed_source_ips[y].valid) && ip_addr_netcmp(ipaddr, &tmp->allowed_source_ips[y].ip, &tmp->allowed_source_ips[y].mask)) {
++				if ((tmp->allowed_source_ips[y].valid) && ip4_addr_netcmp(ipaddr, ip_2_ip4(&tmp->allowed_source_ips[y].ip), ip_2_ip4(&tmp->allowed_source_ips[y].mask))) {
+@@ -86 +86 @@ static err_t wireguardif_peer_output(struct netif *netif, struct pbuf *q, struct
+-static err_t wireguardif_device_output(struct wireguard_device *device, struct pbuf *q, const ip4_addr_t *ipaddr, u16_t port) {
++static err_t wireguardif_device_output(struct wireguard_device *device, struct pbuf *q, const ip_addr_t *ipaddr, u16_t port) {
+@@ -325 +325 @@ static void wireguardif_process_data_message(struct wireguard_device *device, st
+-										if (ip_addr_netcmp(&src_ip, &peer->allowed_source_ips[x].ip, &peer->allowed_source_ips[x].mask)) {
++										if (ip4_addr_netcmp(ip_2_ip4(&src_ip), ip_2_ip4(&peer->allowed_source_ips[x].ip), ip_2_ip4(&peer->allowed_source_ips[x].mask))) {
+@@ -350 +350 @@ static void wireguardif_process_data_message(struct wireguard_device *device, st
+-									ip_input(pbuf, device->netif);
++									device->netif->input(pbuf, device->netif);
+@@ -942 +942 @@ err_t wireguardif_init(struct netif *netif) {
+-			udp = udp_new();
++			udp = udp_new_ip_type(IPADDR_TYPE_V6);
+@@ -945 +945 @@ err_t wireguardif_init(struct netif *netif) {
+-				result = udp_bind(udp, IP_ADDR_ANY, init_data->listen_port); // Note this listens on all interfaces! Really just want the passed netif
++				result = udp_bind(udp, IP6_ADDR_ANY, init_data->listen_port);
+@@ -1011 +1011 @@ void wireguardif_peer_init(struct wireguardif_peer *peer) {
+-	ip4_addr_set_any(&peer->endpoint_ip);
++	ip_addr_set_any(true, &peer->endpoint_ip);
+@@ -1014,2 +1014,2 @@ void wireguardif_peer_init(struct wireguardif_peer *peer) {
+-	ip4_addr_set_any(&peer->allowed_ip);
+-	ip4_addr_set_any(&peer->allowed_mask);
++	ip_addr_set_any(false, &peer->allowed_ip);
++	ip_addr_set_any(false, &peer->allowed_mask);

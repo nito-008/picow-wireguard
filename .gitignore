@@ -16,3 +16,15 @@ env.cmake
 secrets.h
 *.key
 *.conf
+
+# Per-board pairing and deployment data
+/local/
+__pycache__/
+.wrangler/
+.dev.vars
+ddns.h
+*.dis
+compile_commands.json
+
+connect.h
+worker.json
