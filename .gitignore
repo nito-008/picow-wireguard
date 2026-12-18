@@ -1,0 +1,18 @@
+# Pico SDK and CMake build outputs
+/build*/
+/cmake-build-*/
+CMakeUserPresets.json
+*.uf2
+*.elf
+*.bin
+*.hex
+*.map
+
+# Local Wi-Fi settings and WireGuard keys
+.env
+.env.*
+!.env.example
+env.cmake
+secrets.h
+*.key
+*.conf
